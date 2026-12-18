@@ -1,0 +1,241 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  items?: string[];
+  separator?: string;
+  speed?: string;
+  label?: string;
+  class?: string;
+}
+
+const {
+  items = [
+    'KUBERNETES',
+    'DEVOPS',
+    'MLOPS',
+    'AGENTIC AI',
+    '100% FREE',
+    'OPEN TO ALL',
+  ],
+  separator = '·',
+  speed = '28s',
+  label = 'Community Topics Marquee',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const itemSequence = items.join(` ${separator} `);
+const repeatedSequence = Array(3).fill(itemSequence).join(` ${separator} `);
+---
+
+<div
+  class:list={['marquee', className]}
+  role="region"
+  aria-label={label}
+  data-label={label}
+  style={`--marquee-speed: ${speed};`}
+  {...rest}
+>
+  <div class="marquee__viewport" role="group" tabindex="0" aria-label={itemSequence}>
+    <div class="marquee__track" aria-hidden="true">
+      <div class="marquee__content">
+        <span class="marquee__text">{itemSequence}</span>
+        <span class="marquee__text marquee__repeat">{separator} {repeatedSequence} {separator}</span>
+      </div>
+      <div class="marquee__content marquee__repeat">
+        <span class="marquee__text">{itemSequence}</span>
+        <span class="marquee__text">{separator} {repeatedSequence} {separator}</span>
+      </div>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="marquee__pause-btn"
+    aria-label={`PAUSE ${label}`}
+    aria-pressed="false"
+  >
+    <svg class="marquee__pause-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="5" y="4" width="4" height="16" rx="1"></rect>
+      <rect x="15" y="4" width="4" height="16" rx="1"></rect>
+    </svg>
+    <span class="marquee__pause-text">PAUSE</span>
+  </button>
+</div>
+
+<script>
+  const visibility = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      entry.target.toggleAttribute('data-in-view', entry.isIntersecting);
+    }
+  });
+
+  function initMarquees() {
+    document.querySelectorAll<HTMLElement>('.marquee').forEach((marquee) => {
+      const btn = marquee.querySelector<HTMLButtonElement>('.marquee__pause-btn');
+      if (!btn || btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      visibility.observe(marquee);
+
+      const icon = btn.querySelector('.marquee__pause-icon');
+      const textSpan = btn.querySelector('.marquee__pause-text');
+
+      btn.addEventListener('click', () => {
+        const isCurrentlyPaused = marquee.getAttribute('data-paused') === 'true';
+        const nextPaused = !isCurrentlyPaused;
+
+        marquee.setAttribute('data-paused', String(nextPaused));
+        btn.setAttribute('aria-pressed', String(nextPaused));
+        btn.setAttribute('aria-label', `${nextPaused ? 'PLAY' : 'PAUSE'} ${marquee.dataset.label ?? 'marquee'}`);
+
+        if (textSpan) {
+          textSpan.textContent = nextPaused ? 'PLAY' : 'PAUSE';
+        }
+
+        if (icon) {
+          if (nextPaused) {
+            icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+          } else {
+            icon.innerHTML = '<rect x="5" y="4" width="4" height="16" rx="1"></rect><rect x="15" y="4" width="4" height="16" rx="1"></rect>';
+          }
+        }
+      });
+    });
+  }
+
+  initMarquees();
+  document.addEventListener('astro:page-load', initMarquees);
+</script>
+
+<style>
+  .marquee {
+    width: 100%;
+    background-color: var(--color-canary-banner);
+    border: none;
+    padding: 8px clamp(10px, 2vw, 20px);
+    gap: 12px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    box-sizing: border-box;
+  }
+
+  .marquee__viewport {
+    overflow: hidden;
+  }
+
+  .marquee__track {
+    display: inline-flex;
+    width: max-content;
+    white-space: nowrap;
+    animation: marquee-scroll var(--marquee-speed, 28s) linear infinite paused;
+  }
+
+  .marquee[data-in-view]:not([data-paused="true"]) .marquee__track {
+    animation-play-state: running;
+  }
+
+  .marquee[data-in-view] .marquee__viewport:focus-within .marquee__track {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .marquee[data-in-view] .marquee__viewport:hover .marquee__track {
+      animation-play-state: paused;
+    }
+  }
+
+  .marquee__content {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .marquee__text {
+    font-family: var(--font-mono);
+    font-size: clamp(0.875rem, 2vw, 1.125rem);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-charcoal-ink);
+    line-height: 1;
+    padding-right: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .marquee__text {
+      font-size: 1.25rem;
+    }
+  }
+
+  .marquee__pause-btn {
+    background: var(--color-frost-white);
+    color: var(--color-charcoal-ink);
+    border: var(--border-width, 2px) solid var(--color-charcoal-ink);
+    border-radius: var(--radius-brutal);
+    box-shadow: -2px 2px 0px 0px var(--color-charcoal-ink);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-caption);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 6px 12px;
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1;
+    transition: transform var(--transition-fast, 0.1s ease), box-shadow var(--transition-fast, 0.1s ease);
+  }
+
+  .marquee__pause-btn:hover {
+    box-shadow: -1px 1px 0px 0px var(--color-charcoal-ink);
+  }
+
+  .marquee__pause-btn:focus-visible {
+    outline: 3px solid var(--color-charcoal-ink);
+    outline-offset: 3px;
+  }
+
+  .marquee__pause-icon {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  @keyframes marquee-scroll {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 12px;
+    }
+
+    .marquee__track {
+      animation: none !important;
+      width: auto;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .marquee__text {
+      padding: 0;
+      line-height: 1.5;
+    }
+
+    .marquee__repeat,
+    .marquee__pause-btn {
+      display: none;
+    }
+  }
+</style>

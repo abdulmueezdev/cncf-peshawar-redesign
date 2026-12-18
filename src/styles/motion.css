@@ -1,0 +1,69 @@
+@import "lenis/dist/lenis.css";
+
+/* Motion behavior and reduced-motion safeguards. */
+
+/* Critical Safety: content is visible by default (opacity: 1)                */
+/* No CSS may set opacity: 0 on content without .js-motion class              */
+[data-reveal],
+[data-reveal-item],
+[data-hero-eyebrow],
+[data-hero-lede],
+[data-hero-actions],
+[data-hero-doodle] {
+  opacity: 1;
+  transform: none;
+}
+
+/* When JS motion is initialized and user does not prefer reduced motion */
+html.js-motion:not(.motion-reduced) [data-reveal]:not(.is-revealed):not([data-reveal-group] *),
+html.js-motion:not(.motion-reduced) [data-reveal-group] [data-reveal-item]:not(.is-revealed) {
+  opacity: 0;
+}
+
+/* Keep the entrance at 400 ms; interactive cards use the 200 ms hover rhythm once settled. */
+html.js-motion:not(.motion-reduced) :is(.exec-card, .wg-card)[data-reveal].is-revealed.reveal-settled,
+html.js-motion:not(.motion-reduced) :is(.member-card, .post-card)[data-reveal-item].is-revealed.reveal-settled {
+  transition: transform 200ms ease-in-out, box-shadow 200ms ease-in-out;
+}
+
+/* Reduced Motion Invariants (WCAG 2.2.2 / 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal],
+  [data-reveal-item],
+  .is-revealed,
+  [data-hero-eyebrow],
+  [data-hero-lede],
+  [data-hero-actions],
+  [data-hero-doodle] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Marquee static fallback */
+  .marquee,
+  .marquee__content,
+  .marquee__track {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* Interactive controls & cards static fallback */
+  button,
+  .btn,
+  .btn:hover,
+  .btn:active,
+  a.btn,
+  [class*="btn"],
+  .card,
+  [class*="card"] {
+    transform: none !important;
+    transition: none !important;
+  }
+}
