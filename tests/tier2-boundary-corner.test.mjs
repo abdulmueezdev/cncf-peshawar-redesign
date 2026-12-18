@@ -397,16 +397,9 @@ summary: "Summary"
   });
 
   // =====================================================================
-  // GROUP 4: F3 & F8 Workflow Specifications & Package Boundaries
+  // GROUP 4: F8 CI Workflow Specifications & Package Boundaries
   // =====================================================================
-  suite.group('F3/F8: Workflow Specs & Config Boundaries');
-
-  await suite.test('T2.27: Event sync workflow specifies step failure propagation and npm ci', async () => {
-    const workflow = YAML.parse(fs.readFileSync('.github/workflows/event-sync.yml', 'utf-8'));
-    const steps = workflow.jobs['sync-events'].steps;
-    const npmCiStep = steps.find(s => s.run && s.run.includes('npm ci'));
-    assert.ok(npmCiStep, 'Workflow must contain clean npm ci install step');
-  });
+  suite.group('F8: CI Workflow Specs & Config Boundaries');
 
   await suite.test('T2.28: CI workflow specifies all required quality gates (check, build, check:links)', async () => {
     const ciPath = '.github/workflows/ci.yml';

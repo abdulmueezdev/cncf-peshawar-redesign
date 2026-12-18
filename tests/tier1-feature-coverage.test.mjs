@@ -195,63 +195,16 @@ This custom body text should never be overwritten by OCG sync!
   });
 
   // =====================================================================
-  // FEATURE F3: Scheduled Event Sync Workflow
+  // FEATURE F3: Event Sync Workflow Removal
   // =====================================================================
-  suite.group('F3: Event Sync Workflow (.github/workflows/event-sync.yml)');
+  suite.group('F3: Event Sync Workflow Removal');
 
-  await suite.test('F3.1: Workflow file exists and parses as valid YAML', async () => {
-    const workflowPath = '.github/workflows/event-sync.yml';
-    assert.ok(fs.existsSync(workflowPath), 'Workflow file must exist');
-    const content = fs.readFileSync(workflowPath, 'utf-8');
-    const parsed = YAML.parse(content);
-    assert.ok(parsed, 'Workflow must be valid YAML');
-    assert.equal(parsed.name, 'Scheduled OCG Event Sync');
-  });
-
-  await suite.test('F3.2: Workflow triggers on schedule (daily cron) and workflow_dispatch', async () => {
-    const content = fs.readFileSync('.github/workflows/event-sync.yml', 'utf-8');
-    const parsed = YAML.parse(content);
-    assert.ok(parsed.on, 'Workflow must have trigger triggers');
-    assert.ok(parsed.on.schedule, 'Workflow must have schedule trigger');
-    const cronSchedule = parsed.on.schedule[0].cron;
-    assert.equal(cronSchedule, '0 0 * * *', 'Cron schedule should run daily at 00:00 UTC');
-    assert.ok('workflow_dispatch' in parsed.on, 'Workflow must have manual workflow_dispatch trigger');
-  });
-
-  await suite.test('F3.3: Workflow declares required write permissions', async () => {
-    const content = fs.readFileSync('.github/workflows/event-sync.yml', 'utf-8');
-    const parsed = YAML.parse(content);
-    assert.equal(parsed.permissions?.contents, 'write', 'Workflow must declare contents: write permission');
-  });
-
-  await suite.test('F3.4: Workflow includes checkout, setup-node, npm ci, sync script, and schema validation', async () => {
-    const content = fs.readFileSync('.github/workflows/event-sync.yml', 'utf-8');
-    const parsed = YAML.parse(content);
-    const job = parsed.jobs['sync-events'];
-    assert.ok(job, 'Job sync-events must exist');
-
-    const steps = job.steps;
-    const stepNamesAndRuns = steps.map(s => `${s.name || ''} ${s.run || ''} ${s.uses || ''}`);
-    const stepString = stepNamesAndRuns.join('\n');
-
-    assert.ok(stepString.includes('actions/checkout'), 'Must include checkout step');
-    assert.ok(stepString.includes('actions/setup-node'), 'Must include setup-node step');
-    assert.ok(stepString.includes('npm ci'), 'Must install dependencies with npm ci');
-    assert.ok(stepString.includes('node scripts/sync-ocg-events.mjs'), 'Must invoke sync script');
-    assert.ok(stepString.includes('npm run check'), 'Must validate schema with npm run check');
-  });
-
-  await suite.test('F3.5: Workflow commits only event content without suppressing deployment CI', async () => {
-    const content = fs.readFileSync('.github/workflows/event-sync.yml', 'utf-8');
-    assert.ok(content.includes('git add src/content/events'), 'Must stage src/content/events');
-    assert.ok(!content.includes('[skip ci]'), 'Event sync commits must allow deployment workflows to run');
-  });
-
-  await suite.test('F3.6: Workflow declares concurrency group to prevent overlapping runs', async () => {
-    const content = fs.readFileSync('.github/workflows/event-sync.yml', 'utf-8');
-    const parsed = YAML.parse(content);
-    assert.ok(parsed.concurrency, 'Workflow should declare concurrency group');
-    assert.equal(parsed.concurrency.group, 'event-sync');
+  await suite.test('F3.1: Removed event sync workflow cannot trigger scheduled runs', async () => {
+    assert.equal(
+      fs.existsSync('.github/workflows/event-sync.yml'),
+      false,
+      'Event sync is available through the local CLI, not a scheduled GitHub Action'
+    );
   });
 
   // =====================================================================
