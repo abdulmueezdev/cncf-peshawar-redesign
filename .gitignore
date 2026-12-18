@@ -26,10 +26,6 @@ pnpm-debug.log*
 .cache/
 .parcel-cache/
 
-# Multi-Agent & Tooling Internal Working Dirs
-.agents/
-.hallmark/
-
 # Environment Variables & Secrets
 .env
 .env.*
@@ -68,16 +64,15 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 Thumbs.db
 desktop.ini
 
-# Internal planning and agent tooling
-/docs/redesign/
-/AI_memory.md
-/AGENTS.md
-/RETICLE.md
-/.claude/
-/.codex/
-/.factory/
-/.gemini/
-/.reticle/
-/.reticle.json
+# Local-only notes and hidden tool state
+/docs/*
+!/docs/assets/
+!/docs/assets/**
+/*.md
+!/README.md
+/.??*/
+!/.github/
+!/.github/**
+/.??*.json
 /.github/hooks/
 /public/illustrations/mascot-concept-sheet.md

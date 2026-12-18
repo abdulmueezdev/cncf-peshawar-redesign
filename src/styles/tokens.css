@@ -20,7 +20,7 @@
 
   /* Marquee and Illustration */
   --color-canary-banner: #ffde00;     /* Yellow marquee band and status accents */
-  --color-duck-bill-orange: #ff9538;  /* Orange highlight wash and doodle accents */
+  --color-warm-orange: #ff9538;  /* Orange highlight wash and doodle accents */
   --color-wet-cement: #54b4de;        /* Illustration strokes (water, cloud) */
   --color-peach-blush: #fdedda;       /* Soft warm illustrated section tint */
   --color-terminal-bg: #1a1a1a;       /* Dark terminal editor surface */
@@ -72,7 +72,7 @@
   /* Convenience Colour Aliases */
   --color-sky: var(--color-sky-crayon);
   --color-yellow: var(--color-canary-banner);
-  --color-marigold: var(--color-duck-bill-orange);
+  --color-marigold: var(--color-warm-orange);
   --color-lime: var(--color-lime-sketch);
   --color-peach: var(--color-peach-sketch);
 
